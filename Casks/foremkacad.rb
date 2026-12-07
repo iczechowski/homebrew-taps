@@ -7,6 +7,11 @@ cask "foremkacad" do
   desc "Desktop CAD application"
   homepage "https://foremkacad.pl/"
 
+  livecheck do
+      url "https://foremkacad.pl/"
+      regex(/Foremka[._-]v?(\d+(?:\.\d+)+)[._-]mac[._-]arm64\.zip/i)
+    end
+
   depends_on arch: :arm64
 
   app "Foremka.app"
