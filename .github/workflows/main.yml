@@ -1,0 +1,62 @@
+name: Update ForemkaCAD version
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-cask:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tap repository
+        uses: actions/checkout@v4
+
+      - name: Check latest-mac.yml and update Cask
+        id: update
+        run: |
+          set -euo pipefail
+
+          CASK_FILE="Casks/foremkacad.rb"
+          YAML_URL="https://foremkacad.pl/desktop/latest-mac.yml"
+
+          LATEST_VERSION=$(curl -fsSL "$YAML_URL" | grep -E '^version:' | awk '{print $2}' | tr -d '\r')
+          CURRENT_VERSION=$(grep -E '^\s*version "' "$CASK_FILE" | sed -E 's/.*"([^"]+)".*/\1/')
+
+          echo "Current Cask version: $CURRENT_VERSION"
+          echo "Latest remote version: $LATEST_VERSION"
+
+          if [ -z "$LATEST_VERSION" ]; then
+            echo "Error: Could not parse version from $YAML_URL"
+            exit 1
+          fi
+
+          if [ "$LATEST_VERSION" = "$CURRENT_VERSION" ]; then
+            echo "Already up to date."
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          ARM_URL="https://foremkacad.pl/desktop/Foremka-${LATEST_VERSION}-mac-arm64.zip"
+
+          echo "Downloading mac-arm64 build..."
+          SHA_ARM=$(curl -fsSL "$ARM_URL" | sha256sum | awk '{print $1}')
+          echo "sha256: $SHA_ARM"
+
+          sed -i -E "s|(version \")[^\"]+(\")|\1${LATEST_VERSION}\2|" "$CASK_FILE"
+          sed -i -E "s|(sha256 \")[^\"]+(\")|\1${SHA_ARM}\2|" "$CASK_FILE"
+
+          echo "updated=true" >> "$GITHUB_OUTPUT"
+          echo "version=$LATEST_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and push updated Cask
+        if: steps.update.outputs.updated == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/foremkacad.rb
+          git commit -m "foremkacad ${{ steps.update.outputs.version }}"
+          git push
