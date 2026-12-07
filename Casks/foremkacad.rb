@@ -8,9 +8,9 @@ cask "foremkacad" do
   homepage "https://foremkacad.pl/"
 
   livecheck do
-      url "https://foremkacad.pl/"
-      regex(/Foremka[._-]v?(\d+(?:\.\d+)+)[._-]mac[._-]arm64\.zip/i)
-    end
+    url "https://foremkacad.pl/desktop/latest-mac.yml"
+    strategy :electron_builder
+  end
 
   depends_on arch: :arm64
 
