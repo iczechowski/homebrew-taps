@@ -1,6 +1,6 @@
 cask "foremkacad" do
-  version "0.4.40"
-  sha256 "a6367ec652c265ca5c541f29a55aae1bb4da2436d2addcab41b2e48f52de7ae7"
+  version "0.4.44"
+  sha256 "48c66e413cafb8dc6a6115b058dff6ce987240e76708d562aa2d713a6f72b949"
 
   url "https://foremkacad.pl/desktop/Foremka-#{version}-mac-arm64.zip"
   name "ForemkaCAD"
